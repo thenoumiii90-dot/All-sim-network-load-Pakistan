@@ -1,0 +1,117 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered customer or agent profile with wallet balance and language preference.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User full name" },
+        "email": { "type": "string", "description": "User Google email" },
+        "phoneNumber": { "type": "string", "description": "Optional default 11-digit Pakistani mobile number" },
+        "role": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "walletBalancePkr": { "type": "number", "description": "Prepaid agent wallet balance in PKR" },
+        "customCommissionBonus": { "type": "number", "description": "Extra agent commission % assigned by admin" },
+        "preferredLanguage": { "type": "string", "enum": ["EN", "UR"] },
+        "adminPinHash": { "type": "string", "description": "Optional salted SHA-256 hash of admin unlock PIN" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "email", "role", "status", "walletBalancePkr", "customCommissionBonus", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin UID registry.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string" },
+        "email": { "type": "string" },
+        "addedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "email", "createdAt"]
+    },
+    "NetworkConfig": {
+      "title": "NetworkConfig",
+      "description": "SIM network commission rate and load limits managed by admin.",
+      "type": "object",
+      "properties": {
+        "networkCode": { "type": "string", "enum": ["JAZZ", "ZONG", "UFONE", "TELENOR", "SCOM"] },
+        "displayName": { "type": "string" },
+        "commissionPercent": { "type": "number" },
+        "minAmount": { "type": "integer" },
+        "maxAmount": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["networkCode", "displayName", "commissionPercent", "minAmount", "maxAmount", "active", "updatedAt"]
+    },
+    "RechargeTransaction": {
+      "title": "RechargeTransaction",
+      "description": "Mobile balance load and payment transaction record with digital receipt metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "detectedNetwork": { "type": "string", "enum": ["JAZZ", "ZONG", "UFONE", "TELENOR", "SCOM", "UNKNOWN"] },
+        "selectedNetwork": { "type": "string", "enum": ["JAZZ", "ZONG", "UFONE", "TELENOR", "SCOM"] },
+        "portedNumber": { "type": "boolean" },
+        "amountPkr": { "type": "integer" },
+        "commissionPkr": { "type": "number" },
+        "netPayablePkr": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["EASYPAISA", "JAZZCASH", "WALLET"] },
+        "paymentAccount": { "type": "string" },
+        "gatewayRefId": { "type": "string" },
+        "status": { "type": "string", "enum": ["SUCCESS", "PENDING", "FAILED", "REFUNDED"] },
+        "paymentStatus": { "type": "string", "enum": ["VERIFIED", "PENDING", "SETTLED", "REFUNDED"] },
+        "otpVerified": { "type": "boolean" },
+        "environment": { "type": "string", "enum": ["LIVE_API", "SANDBOX_TEST"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userEmail", "transactionId", "mobileNumber", "detectedNetwork", "selectedNetwork", "portedNumber", "amountPkr", "commissionPkr", "netPayablePkr", "paymentMethod", "paymentAccount", "gatewayRefId", "status", "paymentStatus", "otpVerified", "environment", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support inquiry linked optionally to a transaction.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "relatedTransactionId": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS", "RESOLVED"] },
+        "adminReply": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userEmail", "subject", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and agent wallets."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin UIDs."
+    },
+    "/network_configs/{networkId}": {
+      "schema": { "$ref": "#/entities/NetworkConfig" },
+      "description": "SIM network commission rates and active limits."
+    },
+    "/recharges/{rechargeId}": {
+      "schema": { "$ref": "#/entities/RechargeTransaction" },
+      "description": "All mobile balance recharge transactions and digital receipts."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets and admin responses."
+    }
+  }
+}

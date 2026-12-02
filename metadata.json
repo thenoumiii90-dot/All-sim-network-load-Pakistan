@@ -1,0 +1,6 @@
+{
+  "name": "All SIM Network Load Pakistan",
+  "description": "Mobile balance load and recharge app for all Pakistani SIM networks (Jazz, Zong, Ufone, Telenor, SCOM) with EasyPaisa/JazzCash, digital receipts, reports, and admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
